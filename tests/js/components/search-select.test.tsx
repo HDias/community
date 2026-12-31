@@ -151,7 +151,11 @@ describe('SearchSelect', () => {
         expect(await screen.findByText('Ana Silva')).toBeInTheDocument();
         expect(screen.getByText('ana@example.test')).toBeInTheDocument();
         expect(screen.getByText('Bruno Costa')).toBeInTheDocument();
-        expect(screen.getAllByRole('button')).toHaveLength(2);
+        const optionButtons = screen.getAllByRole('button');
+        expect(optionButtons).toHaveLength(2);
+        optionButtons.forEach((button) => {
+            expect(button.className).toContain('cursor-pointer');
+        });
     });
 
     it('reports the chosen id and closes the list on selection', async () => {

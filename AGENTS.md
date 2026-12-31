@@ -39,6 +39,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
 - Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
 - Check for existing components to reuse before writing a new one.
+- Every clickable button, trigger or menu item must show a hand cursor on hover (`cursor-pointer`); prefer the shared `Button` component (already includes it) and add the class explicitly to native `<button>` elements and custom clickable controls.
 
 ## Verification Scripts
 
