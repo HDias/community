@@ -9,6 +9,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 
 interface AdministrationMember {
     name: string;
@@ -115,8 +116,12 @@ export default function Dashboard({
                             {community.name} community portal
                         </p>
                     </div>
-                    <div>
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="dashboard-community-switcher">
+                            My Communities
+                        </Label>
                         <select
+                            id="dashboard-community-switcher"
                             className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                             value={currentCommunity?.id ?? ''}
                             onChange={(e) =>
