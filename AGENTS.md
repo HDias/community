@@ -212,3 +212,24 @@ Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `
 - IMPORTANT: Activate `inertia-react-development` when working with Inertia React client-side patterns.
 
 </laravel-boost-guidelines>
+
+## Contribution totals and reports
+
+`community_user.total_monthly` and `community_user.total_donations` are
+precomputed by the monthly `contributions:generate-reports` job and are not
+updated in real time. To refresh them manually without configuring Redis or a
+queue worker, run the command with the sync queue connection:
+
+```bash
+QUEUE_CONNECTION=sync php artisan contributions:generate-reports
+```
+
+With a queue worker configured, run the command and process the queue:
+
+```bash
+php artisan contributions:generate-reports
+php artisan queue:work --stop-when-empty
+```
+
+The command recalculates lifetime totals up to the previous month for every
+community with members.

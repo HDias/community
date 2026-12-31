@@ -74,6 +74,24 @@ With seeders:
 php artisan migrate:fresh --seed
 ```
 
+## Contributions
+
+Member contribution totals (`community_user.total_monthly` and
+`community_user.total_donations`) and monthly reports are precomputed by the
+`contributions:generate-reports` job for the previous month. To recalculate
+them manually without configuring a queue worker:
+
+```bash
+QUEUE_CONNECTION=sync php artisan contributions:generate-reports
+```
+
+With a queue worker configured, run the command normally and process the queue:
+
+```bash
+php artisan contributions:generate-reports
+php artisan queue:work --stop-when-empty
+```
+
 ## Testing
 
 ```bash
