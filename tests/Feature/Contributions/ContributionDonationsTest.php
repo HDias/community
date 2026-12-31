@@ -226,7 +226,7 @@ test('a reversed donation is listed with the reversed status', function () {
 test('the month filter only returns donations from that month', function () {
     $community = Community::factory()->create();
     $admin = User::factory()->create(['is_admin' => true]);
-    $previousMonth = now()->subMonth()->startOfMonth();
+    $previousMonth = now()->startOfMonth()->subMonth();
 
     makeDonation($community, $admin);
     makeDonation($community, $admin, [
@@ -252,7 +252,7 @@ test('without a month filter all donations are returned', function () {
     $admin = User::factory()->create(['is_admin' => true]);
 
     makeDonation($community, $admin);
-    makeDonation($community, $admin, ['reference_month' => now()->subMonth()->startOfMonth()]);
+    makeDonation($community, $admin, ['reference_month' => now()->startOfMonth()->subMonth()]);
 
     $this->actingAs($admin)
         ->get(route('contributions.donations.index', ['community' => $community->id]))

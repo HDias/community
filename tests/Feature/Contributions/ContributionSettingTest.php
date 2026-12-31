@@ -103,7 +103,7 @@ test('executive with admin access can view and change settings, preserving histo
 
     $community->contributionSettings()->create([
         'monthly_amount' => 30,
-        'effective_from' => now()->subMonth()->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->subMonth(),
     ]);
 
     $this->actingAs($executive)
@@ -127,20 +127,20 @@ test('the settings index marks future settings as editable', function () {
 
     $community->contributionSettings()->create([
         'monthly_amount' => 30,
-        'effective_from' => now()->subMonth()->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->subMonth(),
     ]);
     $community->contributionSettings()->create([
         'monthly_amount' => 50,
-        'effective_from' => now()->addMonth()->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->addMonth(),
     ]);
 
     $this->actingAs($admin)
         ->get(route('contributions.settings.index', ['community' => $community->id]))
         ->assertInertia(fn (Assert $page) => $page
             ->has('settings', 2)
-            ->where('settings.0.effective_from', now()->addMonth()->startOfMonth()->format('Y-m-d'))
+            ->where('settings.0.effective_from', now()->startOfMonth()->addMonth()->format('Y-m-d'))
             ->where('settings.0.editable', true)
-            ->where('settings.1.effective_from', now()->subMonth()->startOfMonth()->format('Y-m-d'))
+            ->where('settings.1.effective_from', now()->startOfMonth()->subMonth()->format('Y-m-d'))
             ->where('settings.1.editable', false)
         );
 });
@@ -150,7 +150,7 @@ test('a future setting can be edited', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $setting = $community->contributionSettings()->create([
         'monthly_amount' => 50,
-        'effective_from' => now()->addMonth()->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->addMonth(),
     ]);
 
     $this->actingAs($admin)
@@ -200,7 +200,7 @@ test('a past setting cannot be edited', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $setting = $community->contributionSettings()->create([
         'monthly_amount' => 30,
-        'effective_from' => now()->subMonth()->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->subMonth(),
     ]);
 
     $this->actingAs($admin)
@@ -222,11 +222,11 @@ test('editing a future setting cannot collide with another effective date', func
 
     $nearer = $community->contributionSettings()->create([
         'monthly_amount' => 30,
-        'effective_from' => now()->addMonth()->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->addMonth(),
     ]);
     $farther = $community->contributionSettings()->create([
         'monthly_amount' => 40,
-        'effective_from' => now()->addMonths(2)->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->addMonths(2),
     ]);
 
     $this->actingAs($admin)
@@ -248,7 +248,7 @@ test('a setting from another community cannot be edited', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $setting = $otherCommunity->contributionSettings()->create([
         'monthly_amount' => 30,
-        'effective_from' => now()->addMonth()->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->addMonth(),
     ]);
 
     $this->actingAs($admin)
@@ -270,7 +270,7 @@ test('non-executive position holder cannot edit a future setting', function () {
     attachContributionNonExecutive($community, $member);
     $setting = $community->contributionSettings()->create([
         'monthly_amount' => 30,
-        'effective_from' => now()->addMonth()->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->addMonth(),
     ]);
 
     $this->actingAs($member)

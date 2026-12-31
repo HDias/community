@@ -221,14 +221,14 @@ test('amount resolved matches the contribution setting effective for that month,
 
     $community->contributionSettings()->create([
         'monthly_amount' => 30,
-        'effective_from' => now()->subMonths(3)->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->subMonths(3),
     ]);
     $community->contributionSettings()->create([
         'monthly_amount' => 50,
         'effective_from' => now()->startOfMonth(),
     ]);
 
-    $pastMonth = now()->subMonths(2)->startOfMonth()->format('Y-m-d');
+    $pastMonth = now()->startOfMonth()->subMonths(2)->format('Y-m-d');
 
     $this->actingAs($admin)
         ->post(route('contributions.store', ['community' => $community->id]), [
@@ -266,7 +266,7 @@ test('a payment cannot be registered before the configured effective date', func
 
     $community->contributionSettings()->create([
         'monthly_amount' => 50,
-        'effective_from' => now()->addMonth()->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->addMonth(),
     ]);
 
     $this->actingAs($admin)
@@ -312,7 +312,7 @@ test('a setting effective tomorrow is used and recorded once tomorrow arrives', 
 
     $community->contributionSettings()->create([
         'monthly_amount' => 30,
-        'effective_from' => today()->subMonth()->startOfMonth(),
+        'effective_from' => today()->startOfMonth()->subMonth(),
     ]);
     $community->contributionSettings()->create([
         'monthly_amount' => 50,

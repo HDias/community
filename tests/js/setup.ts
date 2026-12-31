@@ -25,3 +25,18 @@ if (!globalThis.ResizeObserver) {
         disconnect(): void {}
     };
 }
+
+if (!window.matchMedia) {
+    window.matchMedia = function matchMedia(query: string): MediaQueryList {
+        return {
+            matches: false,
+            media: query,
+            onchange: null,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+            addListener: () => {},
+            removeListener: () => {},
+            dispatchEvent: () => false,
+        } as MediaQueryList;
+    };
+}

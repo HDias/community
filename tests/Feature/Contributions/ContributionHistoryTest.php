@@ -108,7 +108,7 @@ test('the monthly history only includes the selected month', function () {
     $member = User::factory()->create(['name' => 'Ana Silva']);
     attachHistoryMember($community, $member);
 
-    $previousMonth = now()->subMonth()->startOfMonth();
+    $previousMonth = now()->startOfMonth()->subMonth();
     $community->contributions()->create([
         'user_id' => $member->id,
         'reference_month' => $previousMonth,

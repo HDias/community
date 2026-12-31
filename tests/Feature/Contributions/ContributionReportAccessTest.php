@@ -113,7 +113,7 @@ test('a member with 3 or more consecutive unpaid months is flagged overdue_3plus
     $community = Community::factory()->create();
     $admin = User::factory()->create(['is_admin' => true]);
     $member = User::factory()->create();
-    attachContributionReportMember($community, $member, now()->subMonths(5)->startOfMonth()->toDateString());
+    attachContributionReportMember($community, $member, now()->startOfMonth()->subMonths(5)->toDateString());
 
     $this->actingAs($admin)
         ->get(route('contributions.report.index', ['community' => $community->id]))
@@ -127,7 +127,7 @@ test('a member with 1-2 unpaid months is not flagged overdue_3plus', function ()
     $community = Community::factory()->create();
     $admin = User::factory()->create(['is_admin' => true]);
     $member = User::factory()->create();
-    attachContributionReportMember($community, $member, now()->subMonth()->startOfMonth()->toDateString());
+    attachContributionReportMember($community, $member, now()->startOfMonth()->subMonth()->toDateString());
 
     $this->actingAs($admin)
         ->get(route('contributions.report.index', ['community' => $community->id]))

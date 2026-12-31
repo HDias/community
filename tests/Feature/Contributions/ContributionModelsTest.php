@@ -21,7 +21,7 @@ test('community can accumulate contribution setting history without overwriting 
 
     $community->contributionSettings()->create([
         'monthly_amount' => 30,
-        'effective_from' => now()->subMonths(2)->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->subMonths(2),
     ]);
     $community->contributionSettings()->create([
         'monthly_amount' => 50,
@@ -36,11 +36,11 @@ test('contribution setting currentFor resolves the latest row effective on or be
 
     $community->contributionSettings()->create([
         'monthly_amount' => 30,
-        'effective_from' => now()->subMonths(3)->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->subMonths(3),
     ]);
     $community->contributionSettings()->create([
         'monthly_amount' => 50,
-        'effective_from' => now()->subMonth()->startOfMonth(),
+        'effective_from' => now()->startOfMonth()->subMonth(),
     ]);
 
     $current = ContributionSetting::currentFor($community, now());

@@ -96,6 +96,14 @@ afterEach(() => {
     resetInertia();
 });
 
+describe('the community switcher', () => {
+    it('labels the dropdown', () => {
+        renderPage();
+
+        expect(screen.getByLabelText('My Communities')).toHaveValue('7');
+    });
+});
+
 describe('the my contributions card', () => {
     it('renders the yearly total, the current month status and the next due month', () => {
         renderPage();
