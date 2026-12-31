@@ -117,6 +117,14 @@ export default function ContributionsIndex({
         visit(month, searchTerm);
     }
 
+    function handleMonthChange(value: string) {
+        setMonth(value);
+
+        if (/^\d{4}-\d{2}$/.test(value)) {
+            visit(value, searchTerm);
+        }
+    }
+
     function handleSearchChange(event: ChangeEvent<HTMLInputElement>) {
         const value = event.target.value;
         setSearchTerm(value);
@@ -210,7 +218,7 @@ export default function ContributionsIndex({
                                     type="month"
                                     value={month}
                                     onChange={(event) =>
-                                        setMonth(event.target.value)
+                                        handleMonthChange(event.target.value)
                                     }
                                 />
                             </div>

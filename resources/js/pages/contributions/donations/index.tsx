@@ -1,6 +1,6 @@
 import { Form, Head, Link, router, setLayoutProps } from '@inertiajs/react';
 import type { ChangeEvent } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatCnpj } from '@/components/cnpj-input';
 import { ContributionHistoryDialog } from '@/components/contribution-history-dialog';
 import type { ContributionHistoryEntry } from '@/components/contribution-history-dialog';
@@ -129,6 +129,10 @@ export default function DonationsIndex({
     const [searchTerm, setSearchTerm] = useState(search ?? '');
     const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+    useEffect(() => {
+        setMonth(referenceMonth ?? '');
+    }, [referenceMonth]);
+
     const pagination = Array.isArray(donations) ? null : donations;
     const donationList = pagination?.data ?? [];
 
@@ -160,6 +164,14 @@ export default function DonationsIndex({
         visit(month, searchTerm);
     }
 
+    function handleMonthChange(value: string) {
+        setMonth(value);
+
+        if (/^\d{4}-\d{2}$/.test(value)) {
+            visit(value, searchTerm);
+        }
+    }
+
     function viewAllMonths() {
         setMonth('');
         visit('', searchTerm);
@@ -174,7 +186,7 @@ export default function DonationsIndex({
         }
 
         debounceRef.current = setTimeout(() => {
-            visit(referenceMonth ?? '', value);
+            visit(month, value);
         }, 300);
     }
 
@@ -249,7 +261,7 @@ export default function DonationsIndex({
                                     type="month"
                                     value={month}
                                     onChange={(event) =>
-                                        setMonth(event.target.value)
+                                        handleMonthChange(event.target.value)
                                     }
                                 />
                             </div>

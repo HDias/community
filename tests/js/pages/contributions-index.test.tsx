@@ -284,6 +284,19 @@ describe('the month selector', () => {
         expect(screen.getByText('50.00')).toBeInTheDocument();
     });
 
+    it('applies the chosen month immediately when it changes', async () => {
+        renderPage({ referenceMonth: '2026-08' });
+
+        await user.clear(screen.getByLabelText('Month'));
+        await user.type(screen.getByLabelText('Month'), '2026-06');
+
+        expect(router.get).toHaveBeenCalledWith(
+            '/contributions',
+            { community: 7, month: '2026-06' },
+            expect.objectContaining({ preserveState: true }),
+        );
+    });
+
     it('navigates to the chosen month', async () => {
         renderPage({ referenceMonth: '2026-08' });
 
