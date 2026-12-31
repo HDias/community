@@ -149,6 +149,14 @@ describe('the my contributions card', () => {
             screen.queryByText('No contributions yet'),
         ).not.toBeInTheDocument();
     });
+
+    it('links to the full contribution history page', () => {
+        renderPage();
+
+        expect(
+            screen.getByRole('link', { name: 'View full history' }),
+        ).toHaveAttribute('href', '/contributions/history');
+    });
 });
 
 describe('the history modal', () => {

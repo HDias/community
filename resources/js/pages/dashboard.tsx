@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { switchCommunity } from '@/actions/App/Http/Controllers/Communities/CommunityController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -287,6 +287,14 @@ export default function Dashboard({
                             <p className="mt-2 text-sm text-muted-foreground/70">
                                 No contributions yet
                             </p>
+                        )}
+                        {myContributions && (
+                            <Link
+                                href="/contributions/history"
+                                className="mt-3 inline-block text-sm font-medium text-primary underline underline-offset-4"
+                            >
+                                View full history
+                            </Link>
                         )}
                     </div>
 
