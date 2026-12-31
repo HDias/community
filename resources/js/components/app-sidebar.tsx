@@ -20,11 +20,13 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import type { NavItem } from '@/types';
+import type { Auth, NavItem } from '@/types';
 
 export function AppSidebar() {
-    const { canManageCommunity } = usePage<{ canManageCommunity: boolean }>()
-        .props;
+    const { auth, canManageCommunity } = usePage<{
+        auth: Auth;
+        canManageCommunity: boolean;
+    }>().props;
 
     const mainNavItems: NavItem[] = [
         {
@@ -32,13 +34,17 @@ export function AppSidebar() {
             href: '/dashboard',
             icon: LayoutGrid,
         },
-        ...(canManageCommunity
+        ...(auth.user.is_admin
             ? [
                   {
                       title: 'Communities',
                       href: '/communities',
                       icon: Users,
                   },
+              ]
+            : []),
+        ...(canManageCommunity
+            ? [
                   {
                       title: 'Positions',
                       href: '/positions',
