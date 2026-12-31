@@ -182,12 +182,12 @@ describe('the my contributions card', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('links to the full contribution history page', () => {
+    it('does not render the old View full history link on the card', () => {
         renderPage();
 
         expect(
-            screen.getByRole('link', { name: 'View full history' }),
-        ).toHaveAttribute('href', '/contributions/history');
+            screen.queryByRole('link', { name: 'View full history' }),
+        ).not.toBeInTheDocument();
     });
 });
 

@@ -306,14 +306,6 @@ export default function Dashboard({
                                 No contributions yet
                             </p>
                         )}
-                        {myContributions && (
-                            <Link
-                                href="/contributions/history"
-                                className="mt-3 inline-block text-sm font-medium text-primary underline underline-offset-4"
-                            >
-                                View full history
-                            </Link>
-                        )}
                     </div>
 
                     {/* Current Administration card */}
