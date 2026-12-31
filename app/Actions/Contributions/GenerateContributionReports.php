@@ -5,6 +5,7 @@ namespace App\Actions\Contributions;
 use App\Enums\ContributionType;
 use App\Models\Community;
 use App\Models\ContributionReport;
+use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
@@ -29,6 +30,8 @@ class GenerateContributionReports
         $totalCollected = $paidContributions->sum('amount');
         $totalDefaulting = max($totalMembers - $totalPaid, 0);
 
+        $this->storeMemberTotals($community, $referenceMonth);
+
         return ContributionReport::updateOrCreate(
             ['community_id' => $community->id, 'reference_month' => $referenceMonth],
             [
@@ -39,5 +42,36 @@ class GenerateContributionReports
                 'generated_at' => Carbon::now(),
             ],
         );
+    }
+
+    /**
+     * Recalculate each member's lifetime contribution totals up to the reference month.
+     */
+    private function storeMemberTotals(Community $community, CarbonInterface $referenceMonth): void
+    {
+        $monthlyTotals = $community->contributions()
+            ->where('type', ContributionType::Monthly)
+            ->whereNull('reversed_at')
+            ->where('reference_month', '<=', $referenceMonth)
+            ->selectRaw('user_id, SUM(amount) as total')
+            ->groupBy('user_id')
+            ->pluck('total', 'user_id');
+
+        $donationTotals = $community->contributions()
+            ->where('type', ContributionType::Donation)
+            ->whereNull('reversed_at')
+            ->where('reference_month', '<=', $referenceMonth)
+            ->selectRaw('user_id, SUM(amount) as total')
+            ->groupBy('user_id')
+            ->pluck('total', 'user_id');
+
+        $community->members()
+            ->get(['users.id'])
+            ->each(function (User $member) use ($community, $monthlyTotals, $donationTotals): void {
+                $community->members()->updateExistingPivot($member->id, [
+                    'total_monthly' => round((float) ($monthlyTotals[$member->id] ?? 0), 2),
+                    'total_donations' => round((float) ($donationTotals[$member->id] ?? 0), 2),
+                ]);
+            });
     }
 }

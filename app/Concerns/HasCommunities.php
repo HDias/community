@@ -72,7 +72,7 @@ trait HasCommunities
     public function communities(): BelongsToMany
     {
         return $this->belongsToMany(Community::class)
-            ->withPivot('role', 'joined_at')
+            ->withPivot('role', 'joined_at', 'total_monthly', 'total_donations')
             ->withTimestamps();
     }
 
