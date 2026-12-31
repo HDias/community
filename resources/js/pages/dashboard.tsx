@@ -225,7 +225,9 @@ export default function Dashboard({
                                                 .slice(0, 3)
                                                 .map((entry) => (
                                                     <li
-                                                        key={entry.reference_month}
+                                                        key={
+                                                            entry.reference_month
+                                                        }
                                                         className="rounded-lg border p-3 text-sm"
                                                     >
                                                         <div className="flex items-center justify-between gap-2">

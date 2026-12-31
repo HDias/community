@@ -159,8 +159,7 @@ export default function ContributionHistory({
                                 Previous
                             </Button>
                             <span className="text-sm text-muted-foreground">
-                                Page {months.current_page} of{' '}
-                                {months.last_page}
+                                Page {months.current_page} of {months.last_page}
                             </span>
                             <Button
                                 type="button"

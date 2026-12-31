@@ -173,9 +173,7 @@ describe('the pagination', () => {
 
         expect(screen.getByText('25 months')).toBeInTheDocument();
         expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
-        expect(
-            screen.getByRole('button', { name: 'Previous' }),
-        ).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
 
         await user.click(screen.getByRole('button', { name: 'Next' }));
 

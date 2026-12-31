@@ -212,7 +212,9 @@ describe('the history modal', () => {
         expect(within(items[1]).getByText('May 2026')).toBeInTheDocument();
         expect(within(items[1]).getByText('Pending')).toBeInTheDocument();
         expect(within(items[2]).getByText('April 2026')).toBeInTheDocument();
-        expect(within(dialog).queryByText('March 2026')).not.toBeInTheDocument();
+        expect(
+            within(dialog).queryByText('March 2026'),
+        ).not.toBeInTheDocument();
     });
 
     it('shows the monthly total, donations total and their sum', async () => {
