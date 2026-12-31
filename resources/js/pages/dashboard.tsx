@@ -34,10 +34,20 @@ interface ContributionHistoryEntry {
     reversal_reason: string | null;
 }
 
+interface ContributionMonth {
+    reference_month: string;
+    status: 'paid' | 'pending';
+    amount: string | null;
+}
+
 interface MyContributions {
     totalPaidThisYear: string;
+    totalMonthly: string;
+    totalDonations: string;
+    totalContributed: string;
     currentMonthStatus: 'paid' | 'pending';
     nextDueMonth: string | null;
+    months: ContributionMonth[];
     history: ContributionHistoryEntry[];
 }
 
@@ -207,79 +217,87 @@ export default function Dashboard({
                                             Contribution history
                                         </DialogTitle>
                                         <DialogDescription>
-                                            Monthly payments and donations
-                                            registered for you.
+                                            Your latest monthly payments and
+                                            totals.
                                         </DialogDescription>
                                         <ol className="space-y-3">
-                                            {myContributions.history.map(
-                                                (entry) => (
+                                            {myContributions.months
+                                                .slice(0, 3)
+                                                .map((entry) => (
                                                     <li
-                                                        key={entry.id}
+                                                        key={entry.reference_month}
                                                         className="rounded-lg border p-3 text-sm"
                                                     >
                                                         <div className="flex items-center justify-between gap-2">
                                                             <span className="font-medium">
-                                                                {entry.type ===
-                                                                'donation'
-                                                                    ? 'Donation'
-                                                                    : 'Monthly'}{' '}
-                                                                ·{' '}
-                                                                {
-                                                                    entry.reference_month
-                                                                }
+                                                                {formatMonth(
+                                                                    entry.reference_month,
+                                                                )}
                                                             </span>
                                                             <Badge
                                                                 variant={
                                                                     entry.status ===
-                                                                    'active'
+                                                                    'paid'
                                                                         ? 'default'
                                                                         : 'secondary'
                                                                 }
                                                             >
                                                                 {entry.status ===
-                                                                'active'
-                                                                    ? 'Active'
-                                                                    : 'Reversed'}
+                                                                'paid'
+                                                                    ? 'Paid'
+                                                                    : 'Pending'}
                                                             </Badge>
                                                         </div>
-                                                        <p className="text-muted-foreground">
-                                                            Amount: R${' '}
-                                                            {entry.amount}
-                                                        </p>
-                                                        {entry.registered_by_name && (
+                                                        {entry.amount && (
                                                             <p className="text-muted-foreground">
-                                                                Registered by{' '}
-                                                                {
-                                                                    entry.registered_by_name
-                                                                }
+                                                                R${' '}
+                                                                {entry.amount}
                                                             </p>
                                                         )}
-                                                        {entry.status ===
-                                                            'reversed' && (
-                                                            <div className="mt-2 space-y-1 border-t pt-2">
-                                                                {entry.reversed_by_name && (
-                                                                    <p className="text-muted-foreground">
-                                                                        Reversed
-                                                                        by{' '}
-                                                                        {
-                                                                            entry.reversed_by_name
-                                                                        }
-                                                                    </p>
-                                                                )}
-                                                                {entry.reversal_reason && (
-                                                                    <p>
-                                                                        Reason:{' '}
-                                                                        {
-                                                                            entry.reversal_reason
-                                                                        }
-                                                                    </p>
-                                                                )}
-                                                            </div>
-                                                        )}
                                                     </li>
-                                                ),
-                                            )}
+                                                ))}
                                         </ol>
+                                        <dl className="space-y-1 border-t pt-3 text-sm">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <dt className="text-muted-foreground">
+                                                    Monthly contributions
+                                                </dt>
+                                                <dd className="font-semibold">
+                                                    R${' '}
+                                                    {
+                                                        myContributions.totalMonthly
+                                                    }
+                                                </dd>
+                                            </div>
+                                            <div className="flex items-center justify-between gap-2">
+                                                <dt className="text-muted-foreground">
+                                                    Donations
+                                                </dt>
+                                                <dd className="font-semibold">
+                                                    R${' '}
+                                                    {
+                                                        myContributions.totalDonations
+                                                    }
+                                                </dd>
+                                            </div>
+                                            <div className="flex items-center justify-between gap-2">
+                                                <dt className="text-muted-foreground">
+                                                    Total contributed
+                                                </dt>
+                                                <dd className="font-semibold">
+                                                    R${' '}
+                                                    {
+                                                        myContributions.totalContributed
+                                                    }
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                        <Link
+                                            href="/contributions/history"
+                                            className="text-sm font-medium text-primary underline underline-offset-4"
+                                        >
+                                            View more
+                                        </Link>
                                     </DialogContent>
                                 </Dialog>
                             </div>

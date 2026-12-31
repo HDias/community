@@ -24,10 +24,20 @@ type HistoryEntry = {
     reversal_reason: string | null;
 };
 
+type MonthEntry = {
+    reference_month: string;
+    status: 'paid' | 'pending';
+    amount: string | null;
+};
+
 type MyContributions = {
     totalPaidThisYear: string;
+    totalMonthly: string;
+    totalDonations: string;
+    totalContributed: string;
     currentMonthStatus: 'paid' | 'pending';
     nextDueMonth: string | null;
+    months: MonthEntry[];
     history: HistoryEntry[];
 };
 
@@ -57,13 +67,35 @@ function contribution(overrides: Partial<HistoryEntry> = {}): HistoryEntry {
     };
 }
 
+function month(overrides: Partial<MonthEntry> = {}): MonthEntry {
+    return {
+        reference_month: '2026-06',
+        status: 'paid',
+        amount: '50.00',
+        ...overrides,
+    };
+}
+
 function myContributions(
     overrides: Partial<MyContributions> = {},
 ): MyContributions {
     return {
         totalPaidThisYear: '130.00',
+        totalMonthly: '120.00',
+        totalDonations: '30.00',
+        totalContributed: '150.00',
         currentMonthStatus: 'paid',
         nextDueMonth: '2026-07',
+        months: [
+            month(),
+            month({
+                reference_month: '2026-05',
+                status: 'pending',
+                amount: null,
+            }),
+            month({ reference_month: '2026-04' }),
+            month({ reference_month: '2026-03' }),
+        ],
         history: [contribution()],
         ...overrides,
     };
@@ -160,33 +192,8 @@ describe('the my contributions card', () => {
 });
 
 describe('the history modal', () => {
-    it('opens a modal listing every contribution of the member', async () => {
-        renderPage({
-            myContributions: myContributions({
-                history: [
-                    contribution({
-                        id: 3,
-                        type: 'donation',
-                        amount: '30.00',
-                        reference_month: '2026-06',
-                    }),
-                    contribution({
-                        id: 2,
-                        amount: '50.00',
-                        reference_month: '2026-06',
-                    }),
-                    contribution({
-                        id: 1,
-                        amount: '20.00',
-                        reference_month: '2026-05',
-                        status: 'reversed',
-                        reversed_at: '2026-05-12T12:00:00+00:00',
-                        reversed_by_name: 'Auditor',
-                        reversal_reason: 'Mistake.',
-                    }),
-                ],
-            }),
-        });
+    it('opens a modal showing the three most recent months', async () => {
+        renderPage();
 
         await user.click(screen.getByRole('button', { name: 'View history' }));
 
@@ -199,15 +206,44 @@ describe('the history modal', () => {
         const items = within(dialog).getAllByRole('listitem');
 
         expect(items).toHaveLength(3);
-        expect(within(items[0]).getByText(/Donation/)).toBeInTheDocument();
+        expect(within(items[0]).getByText('June 2026')).toBeInTheDocument();
+        expect(within(items[0]).getByText('Paid')).toBeInTheDocument();
+        expect(within(items[0]).getByText('R$ 50.00')).toBeInTheDocument();
+        expect(within(items[1]).getByText('May 2026')).toBeInTheDocument();
+        expect(within(items[1]).getByText('Pending')).toBeInTheDocument();
+        expect(within(items[2]).getByText('April 2026')).toBeInTheDocument();
+        expect(within(dialog).queryByText('March 2026')).not.toBeInTheDocument();
+    });
+
+    it('shows the monthly total, donations total and their sum', async () => {
+        renderPage();
+
+        await user.click(screen.getByRole('button', { name: 'View history' }));
+
+        const dialog = await screen.findByRole('dialog');
+
         expect(
-            within(items[0]).getByText('Amount: R$ 30.00'),
+            within(dialog).getByText('Monthly contributions'),
         ).toBeInTheDocument();
-        expect(within(items[1]).getByText(/Monthly/)).toBeInTheDocument();
-        expect(within(items[2]).getByText('Reversed')).toBeInTheDocument();
+        expect(within(dialog).getByText('R$ 120.00')).toBeInTheDocument();
+        expect(within(dialog).getByText('Donations')).toBeInTheDocument();
+        expect(within(dialog).getByText('R$ 30.00')).toBeInTheDocument();
         expect(
-            within(items[2]).getByText('Amount: R$ 20.00'),
+            within(dialog).getByText('Total contributed'),
         ).toBeInTheDocument();
+        expect(within(dialog).getByText('R$ 150.00')).toBeInTheDocument();
+    });
+
+    it('links to the full history page with View more', async () => {
+        renderPage();
+
+        await user.click(screen.getByRole('button', { name: 'View history' }));
+
+        const dialog = await screen.findByRole('dialog');
+
+        expect(
+            within(dialog).getByRole('link', { name: 'View more' }),
+        ).toHaveAttribute('href', '/contributions/history');
     });
 
     it('closes the modal without leaving the page', async () => {
