@@ -40,6 +40,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
 - Check for existing components to reuse before writing a new one.
 - Every clickable button, trigger or menu item must show a hand cursor on hover (`cursor-pointer`); prefer the shared `Button` component (already includes it) and add the class explicitly to native `<button>` elements and custom clickable controls.
+- After finishing a task, run the project's lint and formatting checks — `vendor/bin/pint --dirty --format agent`, `npm run lint:check`, `npm run format:check`, and `npm run types:check` — and fix any issues before reporting completion.
 
 ## Verification Scripts
 
