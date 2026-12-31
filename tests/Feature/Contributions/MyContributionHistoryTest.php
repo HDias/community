@@ -89,10 +89,67 @@ test('a member can view their own contribution history page', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('contributions/history')
             ->where('community.id', $community->id)
-            ->has('months', 3)
-            ->where('months.0.reference_month', '2026-06')
-            ->where('months.0.status', 'pending')
-            ->where('months.0.amount', null)
+            ->has('months.data', 3)
+            ->where('months.data.0.reference_month', '2026-06')
+            ->where('months.data.0.status', 'pending')
+            ->where('months.data.0.amount', null)
+            ->where('months.per_page', 20)
+            ->where('months.current_page', 1)
+        );
+});
+
+test('the history page exposes the precomputed contribution totals', function () {
+    $this->travelTo('2026-06-15 12:00:00');
+
+    $community = Community::factory()->create();
+    $member = createOwnHistoryMember($community);
+    $community->members()->updateExistingPivot($member->id, [
+        'total_monthly' => 200,
+        'total_donations' => 50,
+    ]);
+    $member->switchCommunity($community);
+
+    $this->actingAs($member)
+        ->get(route('contributions.history'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('totalMonthly', '200.00')
+            ->where('totalDonations', '50.00')
+            ->where('totalContributed', '250.00')
+        );
+});
+
+test('the history page paginates months twenty per page', function () {
+    $this->travelTo('2026-06-15 12:00:00');
+
+    $community = Community::factory()->create();
+    $member = createOwnHistoryMember($community, [
+        'joined_at' => '2024-06-10 12:00:00',
+    ]);
+    $member->switchCommunity($community);
+
+    $this->actingAs($member)
+        ->get(route('contributions.history'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('months.data', 20)
+            ->where('months.per_page', 20)
+            ->where('months.total', 25)
+            ->where('months.current_page', 1)
+            ->where('months.last_page', 2)
+            ->where('months.data.0.reference_month', '2026-06')
+            ->where('months.data.19.reference_month', '2024-11')
+            ->where('months.next_page_url', url('/contributions/history').'?page=2')
+        );
+
+    $this->actingAs($member)
+        ->get(route('contributions.history', ['page' => 2]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('months.data', 5)
+            ->where('months.current_page', 2)
+            ->where('months.data.0.reference_month', '2024-10')
+            ->where('months.data.4.reference_month', '2024-06')
         );
 });
 

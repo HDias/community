@@ -1,5 +1,6 @@
-import { Head, setLayoutProps } from '@inertiajs/react';
+import { Head, router, setLayoutProps } from '@inertiajs/react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 type ContributionMonth = {
     reference_month: string;
@@ -7,9 +8,21 @@ type ContributionMonth = {
     amount: string | null;
 };
 
+type PaginatedMonths = {
+    data: ContributionMonth[];
+    current_page: number;
+    last_page: number;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+};
+
 type Props = {
     community: { id: number; name: string; slug: string };
-    months: ContributionMonth[];
+    months: PaginatedMonths;
+    totalMonthly: string;
+    totalDonations: string;
+    totalContributed: string;
 };
 
 function formatMonth(value: string): string {
@@ -21,7 +34,13 @@ function formatMonth(value: string): string {
     });
 }
 
-export default function ContributionHistory({ community, months }: Props) {
+export default function ContributionHistory({
+    community,
+    months,
+    totalMonthly,
+    totalDonations,
+    totalContributed,
+}: Props) {
     setLayoutProps({
         breadcrumbs: [
             {
@@ -43,7 +62,32 @@ export default function ContributionHistory({ community, months }: Props) {
                     My Contribution History
                 </h1>
 
-                {months.length > 0 ? (
+                <dl className="mb-6 grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-3">
+                    <div>
+                        <dt className="text-muted-foreground">
+                            Monthly contributions
+                        </dt>
+                        <dd className="text-lg font-semibold">
+                            R$ {totalMonthly}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt className="text-muted-foreground">Donations</dt>
+                        <dd className="text-lg font-semibold">
+                            R$ {totalDonations}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt className="text-muted-foreground">
+                            Total contributed
+                        </dt>
+                        <dd className="text-lg font-semibold">
+                            R$ {totalContributed}
+                        </dd>
+                    </div>
+                </dl>
+
+                {months.data.length > 0 ? (
                     <table className="w-full text-sm">
                         <thead className="border-b bg-muted/50">
                             <tr>
@@ -59,7 +103,7 @@ export default function ContributionHistory({ community, months }: Props) {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {months.map((month) => (
+                            {months.data.map((month) => (
                                 <tr key={month.reference_month}>
                                     <td className="px-4 py-2">
                                         {formatMonth(month.reference_month)}
@@ -90,6 +134,51 @@ export default function ContributionHistory({ community, months }: Props) {
                     <p className="text-sm text-muted-foreground/70">
                         No contribution history yet.
                     </p>
+                )}
+
+                {months.total > 0 && (
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-muted-foreground">
+                            {months.total} month
+                            {months.total === 1 ? '' : 's'}
+                        </p>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={!months.prev_page_url}
+                                onClick={() => {
+                                    if (months.prev_page_url) {
+                                        router.visit(months.prev_page_url, {
+                                            preserveScroll: true,
+                                        });
+                                    }
+                                }}
+                            >
+                                Previous
+                            </Button>
+                            <span className="text-sm text-muted-foreground">
+                                Page {months.current_page} of{' '}
+                                {months.last_page}
+                            </span>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={!months.next_page_url}
+                                onClick={() => {
+                                    if (months.next_page_url) {
+                                        router.visit(months.next_page_url, {
+                                            preserveScroll: true,
+                                        });
+                                    }
+                                }}
+                            >
+                                Next
+                            </Button>
+                        </div>
+                    </div>
                 )}
             </div>
         </>
