@@ -12,7 +12,7 @@ then becomes pending again and can be registered afresh.
 
 ## Implementation Status
 
-> Checked on 2026-11-10.
+> Checked on 2026-12-30.
 
 | Flow                                    | Status                   | Implementation                                                                                                                                                                              |
 | --------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -25,7 +25,7 @@ then becomes pending again and can be registered afresh.
 | Change Contribution Amount              | ✅ Implemented           | `ContributionSettingController` and `contributions/settings.tsx`; future-dated settings are editable while already-effective ones stay read-only.                                           |
 | Register Donation                       | ✅ Implemented           | `ContributionController@storeDonation` → `RegisterDonation`, `contributions/donations/create.tsx`, with CPF/CNPJ donor support.                                                             |
 | Find a Member in the Contributions List | ✅ Implemented           | Debounced name/CPF search and pagination in `contributions/index.tsx`.                                                                                                                      |
-| Member Views Own Payment History        | ⚠️ Partially implemented | Dashboard "My Contributions" card and history modal (`BuildMyContributions`) show the member's summary and contribution rows; there is no dedicated page listing every month since joining. |
+| Member Views Own Payment History        | ✅ Implemented           | `ContributionHistoryController` → `BuildOwnPaymentHistory`, `contributions/history.tsx`, and the "View full history" link on the dashboard "My Contributions" card; lists every month since `joined_at` with Paid/Pending status and amount. |
 
 ## Data Model
 
@@ -237,9 +237,24 @@ flowchart TD
     E --> F[Paid/Pending status per member for the selected month]
 ```
 
-## Flow: Member Views Own Payment History (dashboard)
+## Flow: Member Views Own Payment History
 
-Partially implemented. The dashboard "My Contributions" card shows the member's total paid
-this year, the current-month status, the next due month and a history modal with their
-contribution rows. There is no dedicated page listing every month since joining with
-paid/pending status.
+```mermaid
+flowchart TD
+    A[Member clicks View full history on the dashboard] --> B{Current community set?}
+    B -->|No| C[Redirects to the dashboard]
+    B -->|Yes| D[Authorizes viewOwnHistory]
+    D --> E[Builds every month from joined_at to the current month]
+    E --> F[Active monthly payments are Paid with their amount]
+    E --> G[Missing or reversed months are Pending]
+    F --> H[Read-only monthly history page]
+    G --> H
+```
+
+The dashboard "My Contributions" card still shows the member's total paid this year, the
+current-month status, the next due month and the contribution-rows history modal. Its
+"View full history" link opens `GET /contributions/history` (`contributions.history`), which
+lists every month since the member joined the current community with Paid/Pending status and
+the paid amount. Reversed payments and donations do not count as a paid month, and when
+`joined_at` is null the grid falls back to the member's first contribution or the current
+month. The page only reads the authenticated member's own data in the current community.

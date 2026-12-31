@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Member "My Contribution History" page listing every month since joining the current community with Paid/Pending status and paid amount, linked from the dashboard "My Contributions" card
+
 ## [0.4.0] - 2026-11-10
 
 ### Added
