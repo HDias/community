@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Member "My Contribution History" page listing every month since joining the current community with Paid/Pending status and paid amount, linked from the dashboard "My Contributions" card
+- Precomputed member contribution totals (`total_monthly` and `total_donations`) stored on each community membership and recalculated by the monthly `contributions:generate-reports` job
+- Dashboard "My Contributions" history modal showing the latest three months, separated monthly and donation totals with their sum, and a "View more" link to the full history page
+- Pagination (20 per page) and monthly, donation and total contributed totals on the member contribution history page
+
+### Fixed
+
+- Contribution month filter being reset by the debounced member search while the input still showed the chosen month
 
 ## [0.4.0] - 2026-11-10
 
