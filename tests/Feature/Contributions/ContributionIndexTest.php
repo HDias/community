@@ -172,7 +172,7 @@ test('the month query parameter changes the reference month', function () {
     $member = User::factory()->create(['name' => 'Ana Silva']);
     attachContributionIndexMember($community, $member);
 
-    $previousMonth = now()->subMonth()->startOfMonth();
+    $previousMonth = now()->startOfMonth()->subMonth();
 
     $community->contributions()->create([
         'user_id' => $member->id,

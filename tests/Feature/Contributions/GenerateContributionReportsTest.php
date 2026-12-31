@@ -27,6 +27,21 @@ test('the console command dispatches one job per community that has members', fu
     Bus::assertDispatched(fn (GenerateCommunityContributionReport $job): bool => $job->community->is($communityWithMembers));
 });
 
+test('the console command targets the previous month on the last day of a month', function () {
+    $this->travelTo('2026-12-31 09:00:00');
+    Bus::fake();
+
+    $community = Community::factory()->create();
+    $community->members()->attach(User::factory()->create()->id, [
+        'role' => CommunityRole::Member->value,
+        'joined_at' => now(),
+    ]);
+
+    $this->artisan('contributions:generate-reports')->assertSuccessful();
+
+    Bus::assertDispatched(fn (GenerateCommunityContributionReport $job): bool => $job->referenceMonth->toDateString() === '2026-11-01');
+});
+
 test('the job creates a report with correct totals', function () {
     $community = Community::factory()->create();
     $registrar = User::factory()->create();

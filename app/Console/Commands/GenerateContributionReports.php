@@ -18,7 +18,7 @@ class GenerateContributionReports extends Command
      */
     public function handle(): void
     {
-        $referenceMonth = Carbon::now()->subMonth()->startOfMonth();
+        $referenceMonth = Carbon::now()->startOfMonth()->subMonth();
 
         Community::query()->whereHas('members')->each(function (Community $community) use ($referenceMonth) {
             GenerateCommunityContributionReport::dispatch($community, $referenceMonth);
