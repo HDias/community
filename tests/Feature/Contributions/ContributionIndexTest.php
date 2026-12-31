@@ -8,13 +8,20 @@ use App\Models\Community;
 use App\Models\Position;
 use App\Models\Profile;
 use App\Models\User;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
 
 function attachContributionIndexMember(Community $community, User $user): void
 {
+    attachContributionIndexMemberWithJoinedAt($community, $user, now());
+}
+
+function attachContributionIndexMemberWithJoinedAt(Community $community, User $user, ?CarbonInterface $joinedAt): void
+{
     $community->members()->attach($user->id, [
         'role' => CommunityRole::Member->value,
-        'joined_at' => now(),
+        'joined_at' => $joinedAt,
     ]);
 }
 
@@ -170,9 +177,9 @@ test('the month query parameter changes the reference month', function () {
     $community = Community::factory()->create();
     $admin = User::factory()->create(['is_admin' => true]);
     $member = User::factory()->create(['name' => 'Ana Silva']);
-    attachContributionIndexMember($community, $member);
 
     $previousMonth = now()->startOfMonth()->subMonth();
+    attachContributionIndexMemberWithJoinedAt($community, $member, $previousMonth->copy()->subMonth());
 
     $community->contributions()->create([
         'user_id' => $member->id,
@@ -191,6 +198,134 @@ test('the month query parameter changes the reference month', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('referenceMonth', $previousMonth->format('Y-m'))
             ->where('members.data.0.paid', true)
+        );
+});
+
+test('a member who joined after the reference month is not listed', function () {
+    $this->travelTo('2026-12-15 12:00:00');
+
+    $community = Community::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $octoberMember = User::factory()->create(['name' => 'Ana Silva']);
+    $novemberMember = User::factory()->create(['name' => 'Bruno Costa']);
+
+    attachContributionIndexMemberWithJoinedAt($community, $octoberMember, Carbon::parse('2026-10-15 10:00:00'));
+    attachContributionIndexMemberWithJoinedAt($community, $novemberMember, Carbon::parse('2026-11-10 10:00:00'));
+
+    $this->actingAs($admin)
+        ->get(route('contributions.index', [
+            'community' => $community->id,
+            'month' => '2026-10',
+        ]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('members.data', 1)
+            ->where('members.data.0.name', 'Ana Silva')
+        );
+});
+
+test('a member who joined mid-month appears in that month', function () {
+    $this->travelTo('2026-12-15 12:00:00');
+
+    $community = Community::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $member = User::factory()->create(['name' => 'Ana Silva']);
+
+    attachContributionIndexMemberWithJoinedAt($community, $member, Carbon::parse('2026-10-15 10:00:00'));
+
+    $this->actingAs($admin)
+        ->get(route('contributions.index', [
+            'community' => $community->id,
+            'month' => '2026-10',
+        ]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('members.data', 1)
+            ->where('members.data.0.name', 'Ana Silva')
+            ->where('members.data.0.paid', false)
+        );
+});
+
+test('a member who joined on the last day of the reference month appears in that month', function () {
+    $this->travelTo('2026-12-15 12:00:00');
+
+    $community = Community::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $member = User::factory()->create(['name' => 'Ana Silva']);
+
+    attachContributionIndexMemberWithJoinedAt($community, $member, Carbon::parse('2026-10-31 23:59:59'));
+
+    $this->actingAs($admin)
+        ->get(route('contributions.index', [
+            'community' => $community->id,
+            'month' => '2026-10',
+        ]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('members.data', 1)
+            ->where('members.data.0.name', 'Ana Silva')
+        );
+});
+
+test('a member who joined in november appears in the november listing', function () {
+    $this->travelTo('2026-12-15 12:00:00');
+
+    $community = Community::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $member = User::factory()->create(['name' => 'Ana Silva']);
+
+    attachContributionIndexMemberWithJoinedAt($community, $member, Carbon::parse('2026-11-10 10:00:00'));
+
+    $this->actingAs($admin)
+        ->get(route('contributions.index', [
+            'community' => $community->id,
+            'month' => '2026-11',
+        ]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('members.data', 1)
+            ->where('members.data.0.name', 'Ana Silva')
+        );
+});
+
+test('a member with null joined_at appears in any reference month', function () {
+    $this->travelTo('2026-12-15 12:00:00');
+
+    $community = Community::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $member = User::factory()->create(['name' => 'Ana Silva']);
+
+    attachContributionIndexMemberWithJoinedAt($community, $member, null);
+
+    foreach (['2026-10', '2026-11'] as $month) {
+        $this->actingAs($admin)
+            ->get(route('contributions.index', [
+                'community' => $community->id,
+                'month' => $month,
+            ]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('members.data', 1)
+                ->where('members.data.0.name', 'Ana Silva')
+            );
+    }
+});
+
+test('members from another community are not listed', function () {
+    $this->travelTo('2026-12-15 12:00:00');
+
+    $community = Community::factory()->create();
+    $otherCommunity = Community::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $member = User::factory()->create(['name' => 'Ana Silva']);
+    $outsider = User::factory()->create(['name' => 'Outro Membro']);
+
+    attachContributionIndexMemberWithJoinedAt($community, $member, Carbon::parse('2026-10-15 10:00:00'));
+    attachContributionIndexMemberWithJoinedAt($otherCommunity, $outsider, Carbon::parse('2026-10-15 10:00:00'));
+
+    $this->actingAs($admin)
+        ->get(route('contributions.index', [
+            'community' => $community->id,
+            'month' => '2026-10',
+        ]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('members.data', 1)
+            ->where('members.data.0.name', 'Ana Silva')
         );
 });
 
