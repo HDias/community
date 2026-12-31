@@ -208,6 +208,10 @@ test('dashboard exposes the member contribution summary and own history', functi
         'role' => CommunityRole::Member->value,
         'joined_at' => now()->subYear(),
     ]);
+    $community->members()->updateExistingPivot($member->id, [
+        'total_monthly' => 120,
+        'total_donations' => 30,
+    ]);
     $member->switchCommunity($community);
 
     $registrar = User::factory()->create(['is_admin' => true, 'name' => 'Treasurer']);
@@ -257,6 +261,13 @@ test('dashboard exposes the member contribution summary and own history', functi
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('myContributions.totalPaidThisYear', '130.00')
+            ->where('myContributions.totalMonthly', '120.00')
+            ->where('myContributions.totalDonations', '30.00')
+            ->where('myContributions.totalContributed', '150.00')
+            ->has('myContributions.months', 13)
+            ->where('myContributions.months.0.reference_month', '2026-06')
+            ->where('myContributions.months.0.status', 'paid')
+            ->where('myContributions.months.0.amount', '50.00')
             ->where('myContributions.currentMonthStatus', 'paid')
             ->where('myContributions.nextDueMonth', '2026-07')
             ->has('myContributions.history', 4)
