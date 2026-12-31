@@ -110,6 +110,31 @@ describe('the defaulters table', () => {
 
         expect(row.className).toContain('text-red');
     });
+
+    it('explains the red highlight on hover for overdue defaulters', () => {
+        renderPage({
+            defaulters: [
+                defaulter({
+                    user_id: 1,
+                    name: 'Ana Silva',
+                    overdue_3plus: false,
+                }),
+                defaulter({
+                    user_id: 2,
+                    name: 'Bruno Costa',
+                    overdue_3plus: true,
+                }),
+            ],
+        });
+
+        const rows = screen.getAllByRole('row');
+
+        expect(rows[1]).not.toHaveAttribute('title');
+        expect(rows[2]).toHaveAttribute(
+            'title',
+            '3 or more unpaid months — highlighted in red',
+        );
+    });
 });
 
 describe('the month selector', () => {
@@ -117,6 +142,14 @@ describe('the month selector', () => {
         renderPage({ referenceMonth: '2026-08' });
 
         expect(screen.getByLabelText('Month')).toHaveValue('2026-08');
+    });
+
+    it('shows a pointer cursor on the View button', () => {
+        renderPage();
+
+        expect(
+            screen.getByRole('button', { name: 'View' }).className,
+        ).toContain('cursor-pointer');
     });
 
     it('navigates to the chosen month', async () => {
