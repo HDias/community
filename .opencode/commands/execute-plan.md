@@ -37,6 +37,10 @@ Implement the plan: $1
 8. Mutation testing: apply the concept to critical points (see AGENTS.md for the
    tool). A surviving mutant means a weak test — strengthen the test, not the
    code.
+9. Commit the completed work before continuing to the next phase. Follow the
+   `conventional-commits` skill, stage only the phase's changes explicitly and
+   validate the commit message before committing. Never start the next phase
+   with the previous phase's changes uncommitted.
 
 ## Progress tracking
 
