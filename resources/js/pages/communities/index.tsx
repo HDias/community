@@ -1,4 +1,4 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import { LocationFields } from '@/components/location-fields';
@@ -138,19 +138,6 @@ function CommunityForm({
                                 Cancel
                             </Button>
                             <div className="flex items-center gap-2">
-                                {isEditing && !community.is_current && (
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() =>
-                                            router.post(
-                                                `/communities/${community.id}/switch`,
-                                            )
-                                        }
-                                    >
-                                        Switch to this
-                                    </Button>
-                                )}
                                 {(!isEditing || community.is_owner) && (
                                     <Button type="submit" disabled={processing}>
                                         {processing && <Spinner />}
