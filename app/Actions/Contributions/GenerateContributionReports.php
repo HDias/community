@@ -18,7 +18,12 @@ class GenerateContributionReports
     {
         $referenceMonth = $referenceMonth->copy()->startOfMonth();
 
-        $totalMembers = $community->members()->count();
+        $totalMembers = $community->members()
+            ->where(function ($query) use ($referenceMonth): void {
+                $query->whereNull('community_user.joined_at')
+                    ->orWhere('community_user.joined_at', '<=', $referenceMonth->copy()->endOfMonth());
+            })
+            ->count();
 
         $paidContributions = $community->contributions()
             ->where('reference_month', $referenceMonth)
