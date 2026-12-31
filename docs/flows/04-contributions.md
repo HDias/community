@@ -25,7 +25,7 @@ then becomes pending again and can be registered afresh.
 | Change Contribution Amount              | ✅ Implemented           | `ContributionSettingController` and `contributions/settings.tsx`; future-dated settings are editable while already-effective ones stay read-only.                                           |
 | Register Donation                       | ✅ Implemented           | `ContributionController@storeDonation` → `RegisterDonation`, `contributions/donations/create.tsx`, with CPF/CNPJ donor support.                                                             |
 | Find a Member in the Contributions List | ✅ Implemented           | Debounced name/CPF search and pagination in `contributions/index.tsx`.                                                                                                                      |
-| Member Views Own Payment History        | ✅ Implemented           | `ContributionHistoryController` → `BuildOwnPaymentHistory`, `contributions/history.tsx` (paginated 20 per page with totals), the dashboard "My Contributions" modal (latest 3 months + totals + "View more") and the "View full history" link; totals come from the precomputed `community_user` fields. |
+| Member Views Own Payment History        | ✅ Implemented           | `ContributionHistoryController` → `BuildOwnPaymentHistory`, `contributions/history.tsx` (paginated 20 per page with totals) and the dashboard "My Contributions" modal (latest 3 months + totals + "View more"); totals come from the precomputed `community_user` fields. |
 
 ## Data Model
 
@@ -83,9 +83,10 @@ clears `monthly_key`, so the same member/month can be registered again while the
 row stays for audit.
 
 Each `community_user` membership also stores `total_monthly` (active monthly payments)
-and `total_donations` (donations made by the member) as lifetime totals up to the last
-processed reference month. These fields are written by the monthly report job and are not
-updated in real time; the displayed contributed total is the sum of both cached fields.
+and `total_donations` (donations made by the member) as lifetime totals up to the current
+month, including current-month payments. These fields are written by the monthly report
+job and are not updated in real time; the displayed contributed total is the sum of both
+cached fields.
 
 ## Flow: Register Monthly Payment
 
@@ -177,7 +178,7 @@ flowchart TD
     C --> D[Gets active monthly contributions for current month]
     D --> E[Members without an active payment = defaulting]
     E --> F[Generates contribution_report]
-    F --> G[Recalculates each member lifetime totals up to reference month]
+    F --> G[Recalculates each member lifetime totals up to the current month]
     G --> H[Stores total_monthly and total_donations on community_user]
     H --> I[Report available for Treasurer/Admin]
 ```
@@ -185,7 +186,9 @@ flowchart TD
 Reversed payments are ignored when computing `total_paid`, `total_collected` and the
 member lifetime totals. `total_monthly` only sums active monthly payments and
 `total_donations` only sums donations made by the member (third-party donations with no
-member are excluded). To refresh the totals manually without a queue worker, run
+member are excluded). Member totals include everything paid up to the current month, so
+running the job mid-month refreshes them with current-month payments. To refresh them
+manually without a queue worker, run
 `QUEUE_CONNECTION=sync php artisan contributions:generate-reports` (see README).
 
 ## Flow: View Payment Defaults

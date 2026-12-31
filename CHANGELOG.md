@@ -14,9 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dashboard "My Contributions" history modal showing the latest three months, separated monthly and donation totals with their sum, and a "View more" link to the full history page
 - Pagination (20 per page) and monthly, donation and total contributed totals on the member contribution history page
 
+### Changed
+
+- Changing the month filter on the contributions and donations pages now applies immediately without pressing View
+
 ### Fixed
 
 - Contribution month filter being reset by the debounced member search while the input still showed the chosen month
+- Member contribution totals now include payments up to the current month when the report job runs
 
 ## [0.4.0] - 2026-11-10
 

@@ -231,5 +231,6 @@ php artisan contributions:generate-reports
 php artisan queue:work --stop-when-empty
 ```
 
-The command recalculates lifetime totals up to the previous month for every
-community with members.
+The command recalculates lifetime totals up to the current month (including
+current-month payments, i.e. everything paid so far) for every community with
+members. The monthly report itself still targets the previous month.

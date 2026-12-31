@@ -78,8 +78,10 @@ php artisan migrate:fresh --seed
 
 Member contribution totals (`community_user.total_monthly` and
 `community_user.total_donations`) and monthly reports are precomputed by the
-`contributions:generate-reports` job for the previous month. To recalculate
-them manually without configuring a queue worker:
+`contributions:generate-reports` job. Reports target the previous month, while
+member totals sum everything paid up to the current month (including
+current-month payments). To recalculate them manually without configuring a
+queue worker:
 
 ```bash
 QUEUE_CONNECTION=sync php artisan contributions:generate-reports
