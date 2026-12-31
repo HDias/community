@@ -174,7 +174,7 @@ row (with its reversal metadata) and the active replacement.
 ```mermaid
 flowchart TD
     A[End of month - scheduled job runs] --> B[For each community with active members]
-    B --> C[Gets all members from community_user]
+    B --> C[Gets members from community_user who joined by the reference month]
     C --> D[Gets active monthly contributions for current month]
     D --> E[Members without an active payment = defaulting]
     E --> F[Generates contribution_report]
@@ -182,6 +182,10 @@ flowchart TD
     G --> H[Stores total_monthly and total_donations on community_user]
     H --> I[Report available for Treasurer/Admin]
 ```
+
+The report only counts members whose `community_user.joined_at` is on or before the end of
+the reference month; members with a null `joined_at` are still counted. Members who joined
+after the reference month are excluded from `total_members` and `total_defaulting`.
 
 Reversed payments are ignored when computing `total_paid`, `total_collected` and the
 member lifetime totals. `total_monthly` only sums active monthly payments and
@@ -201,7 +205,8 @@ flowchart TD
     D --> E[Highlights members with 3+ months overdue]
 ```
 
-Reversed months count as owed again in the accumulated default streak.
+Reversed months count as owed again in the accumulated default streak. Members who joined
+after the reference month are not considered defaulters for that month.
 
 ## Flow: Change Contribution Amount
 
@@ -250,6 +255,10 @@ flowchart TD
     D --> E[Results paginated - 50 per page by default]
     E --> F[Paid/Pending status per member for the selected month]
 ```
+
+The member list only includes members whose `community_user.joined_at` is on or before the
+end of the reference month; members with a null `joined_at` remain visible. Members who
+joined after the reference month are hidden from that month's listing.
 
 ## Flow: Member Views Own Payment History
 

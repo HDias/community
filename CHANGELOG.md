@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Contribution month filter being reset by the debounced member search while the input still showed the chosen month
 - Member contribution totals now include payments up to the current month when the report job runs
+- Contribution listings, report totals and default streaks now exclude members who joined after the reference month, while members with a null `joined_at` remain included
 
 ## [0.4.0] - 2026-11-10
 
