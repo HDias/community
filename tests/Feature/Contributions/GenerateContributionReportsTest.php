@@ -94,7 +94,9 @@ test('running the job twice for the same community and month updates the existin
     expect(ContributionReport::where('community_id', $community->id)->count())->toBe(1);
 });
 
-test('the job stores lifetime monthly and donation totals on each member pivot', function () {
+test('the job stores lifetime monthly and donation totals on each member pivot up to the current month', function () {
+    $this->travelTo('2026-12-15 12:00:00');
+
     $community = Community::factory()->create();
     $otherCommunity = Community::factory()->create();
     $registrar = User::factory()->create();
@@ -109,7 +111,8 @@ test('the job stores lifetime monthly and donation totals on each member pivot',
         ]);
     }
 
-    $referenceMonth = now()->startOfMonth();
+    $currentMonth = now()->startOfMonth();
+    $referenceMonth = $currentMonth->copy()->subMonth();
 
     $createContribution = function (Community $targetCommunity, array $attributes) use ($registrar) {
         return Contribution::factory()->create([
@@ -121,8 +124,8 @@ test('the job stores lifetime monthly and donation totals on each member pivot',
 
     $createContribution($community, [
         'user_id' => $member->id,
-        'reference_month' => $referenceMonth->copy()->subMonths(2),
-        'monthly_key' => $referenceMonth->copy()->subMonths(2),
+        'reference_month' => $currentMonth->copy()->subMonths(2),
+        'monthly_key' => $currentMonth->copy()->subMonths(2),
         'amount' => 50,
         'type' => ContributionType::Monthly,
     ]);
@@ -135,15 +138,22 @@ test('the job stores lifetime monthly and donation totals on each member pivot',
     ]);
     $createContribution($community, [
         'user_id' => $member->id,
-        'reference_month' => $referenceMonth->copy()->addMonth(),
-        'monthly_key' => $referenceMonth->copy()->addMonth(),
+        'reference_month' => $currentMonth,
+        'monthly_key' => $currentMonth,
         'amount' => 70,
+        'type' => ContributionType::Monthly,
+    ]);
+    $createContribution($community, [
+        'user_id' => $member->id,
+        'reference_month' => $currentMonth->copy()->addMonth(),
+        'monthly_key' => $currentMonth->copy()->addMonth(),
+        'amount' => 80,
         'type' => ContributionType::Monthly,
     ]);
 
     $reversedMonthly = $createContribution($community, [
         'user_id' => $member->id,
-        'reference_month' => $referenceMonth->copy()->subMonth(),
+        'reference_month' => $referenceMonth,
         'monthly_key' => null,
         'amount' => 30,
         'type' => ContributionType::Monthly,
@@ -156,7 +166,7 @@ test('the job stores lifetime monthly and donation totals on each member pivot',
 
     $createContribution($community, [
         'user_id' => $member->id,
-        'reference_month' => $referenceMonth,
+        'reference_month' => $currentMonth,
         'monthly_key' => null,
         'amount' => 25,
         'type' => ContributionType::Donation,
@@ -164,7 +174,7 @@ test('the job stores lifetime monthly and donation totals on each member pivot',
 
     $reversedDonation = $createContribution($community, [
         'user_id' => $member->id,
-        'reference_month' => $referenceMonth,
+        'reference_month' => $currentMonth,
         'monthly_key' => null,
         'amount' => 10,
         'type' => ContributionType::Donation,
@@ -177,7 +187,7 @@ test('the job stores lifetime monthly and donation totals on each member pivot',
 
     $createContribution($community, [
         'user_id' => null,
-        'reference_month' => $referenceMonth,
+        'reference_month' => $currentMonth,
         'monthly_key' => null,
         'amount' => 500,
         'type' => ContributionType::Donation,
@@ -185,17 +195,24 @@ test('the job stores lifetime monthly and donation totals on each member pivot',
 
     $createContribution($otherCommunity, [
         'user_id' => $member->id,
-        'reference_month' => $referenceMonth,
-        'monthly_key' => $referenceMonth,
+        'reference_month' => $currentMonth,
+        'monthly_key' => $currentMonth,
         'amount' => 999,
         'type' => ContributionType::Monthly,
     ]);
 
     $createContribution($community, [
         'user_id' => $otherMember->id,
-        'reference_month' => $referenceMonth,
-        'monthly_key' => $referenceMonth,
+        'reference_month' => $currentMonth,
+        'monthly_key' => $currentMonth,
         'amount' => 40,
+        'type' => ContributionType::Monthly,
+    ]);
+    $createContribution($community, [
+        'user_id' => $otherMember->id,
+        'reference_month' => $currentMonth->copy()->addMonth(),
+        'monthly_key' => $currentMonth->copy()->addMonth(),
+        'amount' => 90,
         'type' => ContributionType::Monthly,
     ]);
 
@@ -207,7 +224,7 @@ test('the job stores lifetime monthly and donation totals on each member pivot',
     $memberPivot = $community->members()->where('users.id', $member->id)->first()->pivot;
     $otherMemberPivot = $community->members()->where('users.id', $otherMember->id)->first()->pivot;
 
-    expect((float) $memberPivot->total_monthly)->toBe(110.0)
+    expect((float) $memberPivot->total_monthly)->toBe(180.0)
         ->and((float) $memberPivot->total_donations)->toBe(25.0)
         ->and((float) $otherMemberPivot->total_monthly)->toBe(40.0)
         ->and((float) $otherMemberPivot->total_donations)->toBe(0.0);

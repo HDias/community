@@ -30,7 +30,7 @@ class GenerateContributionReports
         $totalCollected = $paidContributions->sum('amount');
         $totalDefaulting = max($totalMembers - $totalPaid, 0);
 
-        $this->storeMemberTotals($community, $referenceMonth);
+        $this->storeMemberTotals($community);
 
         return ContributionReport::updateOrCreate(
             ['community_id' => $community->id, 'reference_month' => $referenceMonth],
@@ -45,14 +45,16 @@ class GenerateContributionReports
     }
 
     /**
-     * Recalculate each member's lifetime contribution totals up to the reference month.
+     * Recalculate each member's lifetime contribution totals up to the current month.
      */
-    private function storeMemberTotals(Community $community, CarbonInterface $referenceMonth): void
+    private function storeMemberTotals(Community $community): void
     {
+        $currentMonth = Carbon::now()->startOfMonth();
+
         $monthlyTotals = $community->contributions()
             ->where('type', ContributionType::Monthly)
             ->whereNull('reversed_at')
-            ->where('reference_month', '<=', $referenceMonth)
+            ->where('reference_month', '<=', $currentMonth)
             ->selectRaw('user_id, SUM(amount) as total')
             ->groupBy('user_id')
             ->pluck('total', 'user_id');
@@ -60,7 +62,7 @@ class GenerateContributionReports
         $donationTotals = $community->contributions()
             ->where('type', ContributionType::Donation)
             ->whereNull('reversed_at')
-            ->where('reference_month', '<=', $referenceMonth)
+            ->where('reference_month', '<=', $currentMonth)
             ->selectRaw('user_id, SUM(amount) as total')
             ->groupBy('user_id')
             ->pluck('total', 'user_id');
