@@ -236,6 +236,21 @@ describe('the member search', () => {
             expect.objectContaining({ preserveState: true }),
         );
     });
+
+    it('keeps the selected month when the search changes', async () => {
+        renderPage({ referenceMonth: '2026-08' });
+
+        await user.clear(screen.getByLabelText('Month'));
+        await user.type(screen.getByLabelText('Month'), '2026-06');
+        await user.type(screen.getByLabelText('Search member'), 'Bruno');
+        await waitForDebounce();
+
+        expect(router.get).toHaveBeenCalledWith(
+            '/contributions',
+            { community: 7, month: '2026-06', search: 'Bruno' },
+            expect.objectContaining({ preserveState: true }),
+        );
+    });
 });
 
 describe('the pagination', () => {
@@ -281,6 +296,23 @@ describe('the month selector', () => {
             { community: 7, month: '2026-06' },
             expect.objectContaining({ preserveState: true }),
         );
+    });
+
+    it('re-syncs the month input when the reference month prop changes', () => {
+        const { rerender } = renderPage({ referenceMonth: '2026-08' });
+
+        rerender(
+            <ContributionsIndex
+                communities={[{ id: 7, name: 'Quilombo São Roque' }]}
+                community={community}
+                members={paginated([])}
+                monthlyAmount="50.00"
+                referenceMonth="2026-06"
+                search={null}
+            />,
+        );
+
+        expect(screen.getByLabelText('Month')).toHaveValue('2026-06');
     });
 });
 

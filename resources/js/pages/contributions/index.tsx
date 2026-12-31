@@ -1,6 +1,6 @@
 import { Form, Head, Link, router, setLayoutProps } from '@inertiajs/react';
 import type { ChangeEvent } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ContributionHistoryDialog } from '@/components/contribution-history-dialog';
 import type { ContributionHistoryEntry } from '@/components/contribution-history-dialog';
 import { formatCpf } from '@/components/cpf-input';
@@ -85,6 +85,10 @@ export default function ContributionsIndex({
     const [searchTerm, setSearchTerm] = useState(search ?? '');
     const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+    useEffect(() => {
+        setMonth(referenceMonth);
+    }, [referenceMonth]);
+
     const pagination = Array.isArray(members) ? null : members;
     const memberList = pagination?.data ?? [];
 
@@ -122,7 +126,7 @@ export default function ContributionsIndex({
         }
 
         debounceRef.current = setTimeout(() => {
-            visit(referenceMonth, value);
+            visit(month, value);
         }, 300);
     }
 
