@@ -126,7 +126,7 @@ export function SearchSelect({ endpoint, value, onChange, placeholder = 'Search.
                             <button
                                 key={option.id}
                                 type="button"
-                                className="flex w-full flex-col px-3 py-2 text-left text-sm hover:bg-accent"
+                                className="flex w-full cursor-pointer flex-col px-3 py-2 text-left text-sm hover:bg-accent"
                                 onClick={() => handleSelect(option)}
                             >
                                 <span className="font-medium">{option.name}</span>

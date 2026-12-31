@@ -89,6 +89,11 @@ export default function ContributionsReport({
                         {defaulters.map((defaulter) => (
                             <tr
                                 key={defaulter.user_id}
+                                title={
+                                    defaulter.overdue_3plus
+                                        ? '3 or more unpaid months — highlighted in red'
+                                        : undefined
+                                }
                                 className={cn(
                                     defaulter.overdue_3plus &&
                                         'text-red-600 dark:text-red-400',

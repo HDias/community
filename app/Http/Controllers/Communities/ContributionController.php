@@ -79,6 +79,10 @@ class ContributionController extends Controller
         $members = $community->members()
             ->select(['users.id', 'users.name'])
             ->with('profile')
+            ->where(function ($query) use ($referenceMonth): void {
+                $query->whereNull('community_user.joined_at')
+                    ->orWhere('community_user.joined_at', '<=', $referenceMonth->copy()->endOfMonth());
+            })
             ->when($search, function ($query, string $search): void {
                 $digits = preg_replace('/\D/', '', $search);
 

@@ -126,8 +126,16 @@ export default function DonationsIndex({
     });
 
     const [month, setMonth] = useState(referenceMonth ?? '');
+    const [previousReferenceMonth, setPreviousReferenceMonth] = useState(
+        referenceMonth ?? '',
+    );
     const [searchTerm, setSearchTerm] = useState(search ?? '');
     const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+    if ((referenceMonth ?? '') !== previousReferenceMonth) {
+        setPreviousReferenceMonth(referenceMonth ?? '');
+        setMonth(referenceMonth ?? '');
+    }
 
     const pagination = Array.isArray(donations) ? null : donations;
     const donationList = pagination?.data ?? [];
@@ -160,6 +168,14 @@ export default function DonationsIndex({
         visit(month, searchTerm);
     }
 
+    function handleMonthChange(value: string) {
+        setMonth(value);
+
+        if (/^\d{4}-\d{2}$/.test(value)) {
+            visit(value, searchTerm);
+        }
+    }
+
     function viewAllMonths() {
         setMonth('');
         visit('', searchTerm);
@@ -174,7 +190,7 @@ export default function DonationsIndex({
         }
 
         debounceRef.current = setTimeout(() => {
-            visit(referenceMonth ?? '', value);
+            visit(month, value);
         }, 300);
     }
 
@@ -249,7 +265,7 @@ export default function DonationsIndex({
                                     type="month"
                                     value={month}
                                     onChange={(event) =>
-                                        setMonth(event.target.value)
+                                        handleMonthChange(event.target.value)
                                     }
                                 />
                             </div>

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\BrasilApiController;
 use App\Http\Controllers\Communities\AdministrationController;
 use App\Http\Controllers\Communities\CommunityController;
 use App\Http\Controllers\Communities\ContributionController;
+use App\Http\Controllers\Communities\ContributionHistoryController;
 use App\Http\Controllers\Communities\ContributionReportController;
 use App\Http\Controllers\Communities\ContributionSettingController;
 use App\Http\Controllers\Communities\MemberController;
@@ -32,6 +33,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('contributions', [ContributionController::class, 'index'])
         ->name('contributions.index');
+    Route::get('contributions/history', ContributionHistoryController::class)
+        ->name('contributions.history');
     Route::get('contributions/settings', [ContributionSettingController::class, 'index'])
         ->name('contributions.settings.index');
     Route::post('contributions/settings', [ContributionSettingController::class, 'store'])

@@ -39,6 +39,8 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
 - Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
 - Check for existing components to reuse before writing a new one.
+- Every clickable button, trigger or menu item must show a hand cursor on hover (`cursor-pointer`); prefer the shared `Button` component (already includes it) and add the class explicitly to native `<button>` elements and custom clickable controls.
+- After finishing a task, run the project's lint and formatting checks — `vendor/bin/pint --dirty --format agent`, `npm run lint:check`, `npm run format:check`, and `npm run types:check` — and fix any issues before reporting completion.
 
 ## Verification Scripts
 
@@ -212,3 +214,25 @@ Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `
 - IMPORTANT: Activate `inertia-react-development` when working with Inertia React client-side patterns.
 
 </laravel-boost-guidelines>
+
+## Contribution totals and reports
+
+`community_user.total_monthly` and `community_user.total_donations` are
+precomputed by the monthly `contributions:generate-reports` job and are not
+updated in real time. To refresh them manually without configuring Redis or a
+queue worker, run the command with the sync queue connection:
+
+```bash
+QUEUE_CONNECTION=sync php artisan contributions:generate-reports
+```
+
+With a queue worker configured, run the command and process the queue:
+
+```bash
+php artisan contributions:generate-reports
+php artisan queue:work --stop-when-empty
+```
+
+The command recalculates lifetime totals up to the current month (including
+current-month payments, i.e. everything paid so far) for every community with
+members. The monthly report itself still targets the previous month.

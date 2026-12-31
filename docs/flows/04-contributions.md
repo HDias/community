@@ -12,7 +12,7 @@ then becomes pending again and can be registered afresh.
 
 ## Implementation Status
 
-> Checked on 2026-11-10.
+> Checked on 2026-12-30.
 
 | Flow                                    | Status                   | Implementation                                                                                                                                                                              |
 | --------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -25,7 +25,7 @@ then becomes pending again and can be registered afresh.
 | Change Contribution Amount              | ✅ Implemented           | `ContributionSettingController` and `contributions/settings.tsx`; future-dated settings are editable while already-effective ones stay read-only.                                           |
 | Register Donation                       | ✅ Implemented           | `ContributionController@storeDonation` → `RegisterDonation`, `contributions/donations/create.tsx`, with CPF/CNPJ donor support.                                                             |
 | Find a Member in the Contributions List | ✅ Implemented           | Debounced name/CPF search and pagination in `contributions/index.tsx`.                                                                                                                      |
-| Member Views Own Payment History        | ⚠️ Partially implemented | Dashboard "My Contributions" card and history modal (`BuildMyContributions`) show the member's summary and contribution rows; there is no dedicated page listing every month since joining. |
+| Member Views Own Payment History        | ✅ Implemented           | `ContributionHistoryController` → `BuildOwnPaymentHistory`, `contributions/history.tsx` (paginated 20 per page with totals) and the dashboard "My Contributions" modal (latest 3 months + totals + "View more"); totals come from the precomputed `community_user` fields. |
 
 ## Data Model
 
@@ -81,6 +81,12 @@ Monthly duplicates are blocked by the unique index
 `contributions_monthly_unique (community_id, user_id, monthly_key)`. Reversing a payment
 clears `monthly_key`, so the same member/month can be registered again while the voided
 row stays for audit.
+
+Each `community_user` membership also stores `total_monthly` (active monthly payments)
+and `total_donations` (donations made by the member) as lifetime totals up to the current
+month, including current-month payments. These fields are written by the monthly report
+job and are not updated in real time; the displayed contributed total is the sum of both
+cached fields.
 
 ## Flow: Register Monthly Payment
 
@@ -168,14 +174,26 @@ row (with its reversal metadata) and the active replacement.
 ```mermaid
 flowchart TD
     A[End of month - scheduled job runs] --> B[For each community with active members]
-    B --> C[Gets all members from community_user]
+    B --> C[Gets members from community_user who joined by the reference month]
     C --> D[Gets active monthly contributions for current month]
     D --> E[Members without an active payment = defaulting]
     E --> F[Generates contribution_report]
-    F --> G[Report available for Treasurer/Admin]
+    F --> G[Recalculates each member lifetime totals up to the current month]
+    G --> H[Stores total_monthly and total_donations on community_user]
+    H --> I[Report available for Treasurer/Admin]
 ```
 
-Reversed payments are ignored when computing `total_paid` and `total_collected`.
+The report only counts members whose `community_user.joined_at` is on or before the end of
+the reference month; members with a null `joined_at` are still counted. Members who joined
+after the reference month are excluded from `total_members` and `total_defaulting`.
+
+Reversed payments are ignored when computing `total_paid`, `total_collected` and the
+member lifetime totals. `total_monthly` only sums active monthly payments and
+`total_donations` only sums donations made by the member (third-party donations with no
+member are excluded). Member totals include everything paid up to the current month, so
+running the job mid-month refreshes them with current-month payments. To refresh them
+manually without a queue worker, run
+`QUEUE_CONNECTION=sync php artisan contributions:generate-reports` (see README).
 
 ## Flow: View Payment Defaults
 
@@ -187,7 +205,8 @@ flowchart TD
     D --> E[Highlights members with 3+ months overdue]
 ```
 
-Reversed months count as owed again in the accumulated default streak.
+Reversed months count as owed again in the accumulated default streak. Members who joined
+after the reference month are not considered defaulters for that month.
 
 ## Flow: Change Contribution Amount
 
@@ -237,9 +256,35 @@ flowchart TD
     E --> F[Paid/Pending status per member for the selected month]
 ```
 
-## Flow: Member Views Own Payment History (dashboard)
+The member list only includes members whose `community_user.joined_at` is on or before the
+end of the reference month; members with a null `joined_at` remain visible. Members who
+joined after the reference month are hidden from that month's listing.
 
-Partially implemented. The dashboard "My Contributions" card shows the member's total paid
-this year, the current-month status, the next due month and a history modal with their
-contribution rows. There is no dedicated page listing every month since joining with
-paid/pending status.
+## Flow: Member Views Own Payment History
+
+```mermaid
+flowchart TD
+    A[Member opens View history on the dashboard] --> B[Modal shows latest 3 months with Paid/Pending + amount]
+    B --> C[Modal shows monthly total, donations total and their sum]
+    C --> D[View more opens the full history page]
+    D --> E{Current community set?}
+    E -->|No| F[Redirects to the dashboard]
+    E -->|Yes| G[Authorizes viewOwnHistory]
+    G --> H[Builds every month from joined_at to the current month]
+    H --> I[Paginates 20 months per page and shows totals from community_user]
+    I --> J[Active monthly payments are Paid with their amount]
+    I --> K[Missing or reversed months are Pending]
+    J --> L[Read-only monthly history page]
+    K --> L
+```
+
+The dashboard "My Contributions" card shows the member's total paid this year, the
+current-month status, the next due month and a "View history" modal. The modal displays at
+most the three most recent months of the grid (Paid/Pending with the paid amount), the
+precomputed monthly total, donation total and their sum, and a "View more" link to
+`GET /contributions/history` (`contributions.history`). The history page lists every month
+since the member joined the current community, paginates 20 months per page and shows the
+same totals at the top. Reversed payments and donations do not count as a paid month, and
+when `joined_at` is null the grid falls back to the member's first contribution or the
+current month. The modal and page only read the authenticated member's own data in the
+current community.

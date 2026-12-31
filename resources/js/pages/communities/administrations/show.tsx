@@ -177,7 +177,7 @@ export default function AdministrationShow({
                                                 onClick={() =>
                                                     handleRemove(member.user.id)
                                                 }
-                                                className="text-[10px] text-red-600 hover:underline"
+                                                className="cursor-pointer text-[10px] text-red-600 hover:underline"
                                             >
                                                 Remove
                                             </button>

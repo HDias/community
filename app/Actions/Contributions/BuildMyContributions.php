@@ -15,13 +15,19 @@ class BuildMyContributions
      */
     private const NEXT_DUE_HORIZON_MONTHS = 12;
 
+    public function __construct(private readonly BuildOwnPaymentHistory $buildOwnPaymentHistory) {}
+
     /**
      * Build the contribution summary and history for a member in a community.
      *
      * @return array{
      *     totalPaidThisYear: string,
+     *     totalMonthly: string,
+     *     totalDonations: string,
+     *     totalContributed: string,
      *     currentMonthStatus: 'paid'|'pending',
      *     nextDueMonth: string|null,
+     *     months: array<int, array{reference_month: string, status: 'paid'|'pending', amount: string|null}>,
      *     history: array<int, array<string, mixed>>
      * }
      */
@@ -69,10 +75,22 @@ class BuildMyContributions
             ])
             ->sum('amount');
 
+        $membership = $user->communities()
+            ->where('community_id', $community->id)
+            ->first();
+
+        $totalMonthly = (float) ($membership?->pivot?->getAttribute('total_monthly') ?? 0);
+        $totalDonations = (float) ($membership?->pivot?->getAttribute('total_donations') ?? 0);
+        $months = $this->buildOwnPaymentHistory->handle($user, $community)['months'];
+
         return [
             'totalPaidThisYear' => number_format((float) $totalPaidThisYear, 2, '.', ''),
+            'totalMonthly' => number_format($totalMonthly, 2, '.', ''),
+            'totalDonations' => number_format($totalDonations, 2, '.', ''),
+            'totalContributed' => number_format($totalMonthly + $totalDonations, 2, '.', ''),
             'currentMonthStatus' => $activeMonthlyMonths->has($currentMonth->format('Y-m')) ? 'paid' : 'pending',
             'nextDueMonth' => $nextDueMonth,
+            'months' => $months,
             'history' => $history,
         ];
     }
